@@ -432,6 +432,52 @@ void stateTests(Game g){
 	assert(get(g, 0, 0) == QUEEN + BLK && get(g, 5, 5) == ROOK);
 }
 
+/* ---- Save file tests (ticket #4) ---- */
+void saveTests(void){
+	const char * path = "chess_test_save.tmp";
+	Game g;
+	newGameObj(&g, "no-such-save-file");
+	g.isWhiteTurn = false;
+	move(g, 0, 1, 0, 3);                       /* a pawn moves: board differs from a fresh one */
+	set(g, QUEEN + BLK, 4, 4);
+	assert(saveGame(g, path));
+
+	Game h;
+	newGameObj(&h, path);                      /* loads what was saved */
+	bool same = true;
+	for(char y = 0; y < 8; y++){
+		for(char x = 0; x < 8; x++){
+			if(get(g, x, y) != get(h, x, y)){
+				same = false;
+			}
+		}
+	}
+	assert(same);
+	assert(h.isWhiteTurn == false);
+	assert(h.isCheckmate == false);
+
+	/* flags survive both ways */
+	g.isWhiteTurn = true;
+	g.isCheckmate = true;
+	assert(saveGame(g, path));
+	Game k;
+	newGameObj(&k, path);
+	assert(k.isWhiteTurn == true && k.isCheckmate == true);
+
+	/* an empty board round-trips (no pieces at all) */
+	setBoardBlank(g);
+	assert(saveGame(g, path));
+	Game e;
+	newGameObj(&e, path);
+	assert(get(e, 0, 0) == BLANK && get(e, 7, 7) == BLANK);
+
+	/* unwritable path reports failure instead of crashing */
+	assert(!saveGame(g, "/nonexistent-dir/x.sav"));
+
+	freeGame(&g); freeGame(&h); freeGame(&k); freeGame(&e);
+	remove(path);
+}
+
 int main(void){
 	Game g;
 	newGameObj(&g, "no-such-save-file");   /* no file => fresh board */
@@ -442,6 +488,7 @@ int main(void){
 	bishopTests(g);
 	queenTests(g);
 	stateTests(g);
+	saveTests();
 	printf("%d checks run, %d failed\n", i - 1, failures);
 	freeGame(&g);
 	(void) before;
