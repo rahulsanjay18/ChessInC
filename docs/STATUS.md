@@ -11,4 +11,4 @@ Ticket #3 (game logic) is not started: it needs a decision (see the comment on t
 `make check` -> 46 checks, 0 failed (gcc 14.2, Linux).
 
 ## Not verified
-No sanitizer/valgrind run yet in this PR; CI file never ran on GitHub.
+
