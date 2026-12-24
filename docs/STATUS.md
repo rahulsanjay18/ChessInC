@@ -8,7 +8,10 @@ Dec 2026 legacy pass (Claude Sonnet). Stacked PRs, review in order:
 Ticket #3 (game logic) is not started: it needs a decision (see the comment on the ticket).
 
 ## Verified
-`make check` -> 65 checks, 0 failed (gcc 14.2, Linux), also clean under AddressSanitizer + UBSan (no leaks).
+`make check` -> 74 checks (65 before the save-file PR), 0 failed (gcc 14.2, Linux), also clean under AddressSanitizer + UBSan (no leaks).
 
 ## Not verified
 Loading a save file (`readFile`) leaked its buffer before #4 (fixed there). The local gate is `scripts/check.sh`; there is no GitHub CI by design.
+
+## #4 save file
+`saveGame` / `newGameObj` round-trip tested (board, turn flag, checkmate flag, empty board, unwritable path, corrupt file). Format: `docs/SAVE_FORMAT.md`. The main program does not call `saveGame` yet because there is no move loop (#3).

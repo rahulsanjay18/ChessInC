@@ -23,40 +23,49 @@ void setBoardBlank(Game gameInPlay){
 	}
 }
 
-//reads buffer file
-unsigned char** populateBoard(char * buffer){
+// Builds a board from a save-file buffer (format: docs/SAVE_FORMAT.md).
+// Returns NULL (and frees everything) if the buffer is malformed.
+unsigned char** populateBoard(unsigned char * buffer, long length){
+	if(length < 1){
+		return NULL;
+	}
 	unsigned char** board = allocateBoardMemory();
+	Game tmp;
+	tmp.board = board;
+	setBoardBlank(tmp);
 
-	// row THEN col
-	for(char i = 0; i < 8; i++){
-		if(i == 0){
-			board[i][0] = ((BLK + ROOK) << 4) + (BLK + BISHOP);
-			board[i][1] = ((BLK + KNIGHT) << 4) + (BLK + QUEEN);
-			board[i][2] = ((BLK + KING) << 4) + (BLK + KNIGHT);
-			board[i][3] = ((BLK + BISHOP) << 4) + (BLK + ROOK);
-		}else if(i == 7){
-			board[i][0] = ((ROOK) << 4) + (BISHOP);
-		    board[i][1] = ((KNIGHT) << 4) + (QUEEN);
-	        board[i][2] = ((KING) << 4) + (KNIGHT);
-            board[i][3] = ((BISHOP) << 4) + (ROOK);
-	
-		}else if(i == 1){
-			for(char j = 0; j < 4; j++){
-				board[i][j] = ((PAWN + BLK) << 4) + (PAWN + BLK);
+	long i = 1;
+	while(i < length){
+		unsigned char code = buffer[i++];
+		unsigned char type = code & 7;
+		if(type < PAWN || type > KING || (code & 0xF0)){
+			goto bad;
+		}
+		bool terminated = false;
+		while(i < length){
+			unsigned char loc = buffer[i++];
+			if(loc == 0xFF){
+				terminated = true;
+				break;
 			}
-		}else if(i == 6){
-			for(char j = 0; j < 4; j++){
-				board[i][j] = (PAWN << 4) + PAWN;
+			if((loc >> 4) > 7 || (loc & 15) > 7){
+				goto bad;
 			}
-		}else{
-			for(char j = 0; j < 4; j++){
-				board[i][j] = (BLANK << 4) + BLANK;
-			}
+			set(tmp, code, loc >> 4, loc & 15);
+		}
+		if(!terminated){
+			goto bad;
 		}
 	}
-	
 	return board;
-} 
+
+bad:
+	for(int r = 0; r < 8; r++){
+		free(board[r]);
+	}
+	free(board);
+	return NULL;
+}
 
 // creates a new board for a new game
 unsigned char** newBoard(){
