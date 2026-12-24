@@ -4,11 +4,13 @@
 #include "game.h"
 #include "piece.h"
 #include "board.h"
-/*
 char i = 1;
+
+int failures = 0;
 
 void assert(bool isPassed){
 	if(!isPassed){
+		failures++;
 		printf("Test # %d Failed.\n", i);
 	}else{
 		//printf("Test # %d Passed.\n", i);
@@ -369,18 +371,17 @@ void queenTests(Game g){
 	assert(!move(g, 3, 3, 2, 1));
 
 }
-*/
-char main(){
 
+int main(void){
 	Game g;
-
-	newGameObj(&g, "test1");
-
-	printBoard(g);
-	
-	
-	
-	return 0;
+	newGameObj(&g, "no-such-save-file");   /* no file => fresh board */
+	int before = failures;
+	pawnTests(g);
+	rookTests(g);
+	knightTests(g);
+	bishopTests(g);
+	queenTests(g);
+	printf("%d checks run, %d failed\n", i - 1, failures);
+	(void) before;
+	return failures ? 1 : 0;
 }
-
-
