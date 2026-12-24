@@ -20,12 +20,12 @@ bit 3: define color
 #define WHT 0
 
 // define macros
-#define setLow(num, pt) (num & 240) + pt
-#define setHigh(num, pt) (num & 15) + (pt << 4)
-#define getLow(num) num & 15
-#define getHigh(num) (num & 240) >> 4
-#define getPiece(p) p & 7
-#define getColor(p) p & 8
+#define setLow(num, pt) (((num) & 240) + (pt))
+#define setHigh(num, pt) (((num) & 15) + ((pt) << 4))
+#define getLow(num) ((num) & 15)
+#define getHigh(num) (((num) & 240) >> 4)
+#define getPiece(p) ((p) & 7)
+#define getColor(p) ((p) & 8)
 
 // define bool type
 typedef enum {false,true} bool;

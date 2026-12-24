@@ -149,7 +149,7 @@ void swap(Game gameInPlay, char x1, char y1, char x2, char y2){
 	
 	unsigned char pHold = get(gameInPlay, x1, y1);
 
-	set(gameInPlay, gameInPlay.board[y2][x2], x1, y1);
+	set(gameInPlay, get(gameInPlay, x2, y2), x1, y1);
 
 	set(gameInPlay, pHold, x2, y2);
 

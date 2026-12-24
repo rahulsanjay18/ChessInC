@@ -41,6 +41,15 @@ void newGameObj(Game * gameInPlay, char * file_name){
 
 }
 
+// releases the board owned by a game created with newGameObj
+void freeGame(Game * gameInPlay){
+	for(int i = 0; i < 8; i++){
+		free(gameInPlay->board[i]);
+	}
+	free(gameInPlay->board);
+	gameInPlay->board = NULL;
+}
+
 unsigned char * readFile(char * file_name){
 	FILE * fileptr = fopen(file_name, "rb");
 	fseek(fileptr, 0, SEEK_END);
