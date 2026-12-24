@@ -12,10 +12,10 @@ LIB = game.o board.o piece.o
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 chess: main.o $(LIB)
-	$(CC) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $^
 
 chess_test: test.o $(LIB)
-	$(CC) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $^
 
 test: chess_test
 check: chess_test

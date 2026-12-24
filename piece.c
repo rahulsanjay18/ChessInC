@@ -70,7 +70,10 @@ bool isPawnMove(Game gameInPlay, char x1, char y1, char x2, char y2, bool isBlk)
 
 	bool isStraight = (x1 == x2);
 
-	bool isTwoMove = (((y1 == 1 && !isBlk) && y1 + 2 == y2) || ((y1 == 6 && isBlk)) && y1 - 2 == y2);
+	// a two-step also needs the square in between to be empty
+	char mid = (y1 + y2) / 2;
+	bool isTwoMove = ((y1 == 1 && !isBlk && y1 + 2 == y2) || (y1 == 6 && isBlk && y1 - 2 == y2))
+	                 && get(gameInPlay, x1, mid) == BLANK;
 
 	bool isOneMove = (!isBlk && y1 + 1 == y2) || (isBlk && y1 - 1 == y2);
 
@@ -82,7 +85,9 @@ bool isPawnMove(Game gameInPlay, char x1, char y1, char x2, char y2, bool isBlk)
 
 bool isKingMove(Game gameInPlay, char x1, char y1, char x2, char y2){
 
-	return abs(x1 - x2) == 1 || abs(y1 - y2) == 1;
+	int dx = abs(x1 - x2);
+	int dy = abs(y1 - y2);
+	return dx <= 1 && dy <= 1 && (dx + dy) > 0;
 
 }
 
@@ -105,23 +110,7 @@ bool isPawnAtk(Game gameInPlay, bool color, char x1, char y1, char x2, char y2){
 }
 
 bool isInBounds(char x1, char y1, char x2, char y2){
-	if(x1 < 0 && x1 > 7){
-		return false;
-	}
-
-	if(x2 < 0 && x2 > 7){
-		return false;
-	}
-
-	if(y1 < 0 && y1 > 7){
-		return false;
-	}
-
-	if(y2 < 0 && y2 > 7){
-		return false;
-	}
-
-	return true;
+	return x1 >= 0 && x1 <= 7 && x2 >= 0 && x2 <= 7 && y1 >= 0 && y1 <= 7 && y2 >= 0 && y2 <= 7;
 }
 
 bool isMoveAble(Game gameInPlay, char x1, char y1, char x2, char y2){
@@ -194,7 +183,7 @@ bool move(Game gameInPlay, char x1, char y1, char x2, char y2){
 
 	if(isValid(gameInPlay, piece, x1, y1, x2, y2)){
 		set(gameInPlay, piece, x2, y2);
-		erase(gameInPlay, x2, y2);
+		erase(gameInPlay, x1, y1);
 		return true;
 	}
 

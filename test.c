@@ -372,6 +372,66 @@ void queenTests(Game g){
 
 }
 
+/* ---- State-checking tests (ticket #2): look at the board AFTER the move, not only at move()'s answer. ---- */
+
+void setupKingTests(Game g, char x, char y){
+	setBoardBlank(g);
+	set(g, KING, x, y);
+}
+
+void stateTests(Game g){
+	/* a successful move puts the piece on the target and empties the source */
+	setupRookTests(g);                    /* white rook on (0,0) */
+	assert(move(g, 0, 0, 0, 5));
+	assert(get(g, 0, 5) == ROOK);
+	assert(get(g, 0, 0) == BLANK);
+
+	/* a captured piece is replaced by the capturer (black rook takes white rook) */
+	setBoardBlank(g);
+	set(g, ROOK, 0, 0);
+	set(g, ROOK + BLK, 0, 4);
+	assert(move(g, 0, 4, 0, 0));
+	assert(get(g, 0, 0) == ROOK + BLK);
+
+	/* cannot capture a piece of your own colour, board unchanged */
+	setBoardBlank(g);
+	set(g, ROOK, 0, 0);
+	set(g, KNIGHT, 0, 4);
+	assert(!move(g, 0, 0, 0, 4));
+	assert(get(g, 0, 0) == ROOK && get(g, 0, 4) == KNIGHT);
+
+	/* off-board targets are refused */
+	setupRookTests(g);
+	assert(!move(g, 0, 0, 8, 0));
+	assert(!move(g, 0, 0, 0, 8));
+	assert(!move(g, 0, 0, -1, 0));
+
+	/* king moves exactly one square in any direction */
+	setupKingTests(g, 3, 3);
+	assert(move(g, 3, 3, 4, 4));
+	setupKingTests(g, 3, 3);
+	assert(move(g, 3, 3, 3, 4));
+	setupKingTests(g, 3, 3);
+	assert(!move(g, 3, 3, 3, 6));         /* far straight line */
+	assert(!move(g, 3, 3, 4, 6));         /* one column over, three rows: used to be accepted */
+	assert(!move(g, 3, 3, 3, 3));
+
+	/* pawn: two-step only from the start row and only over empty squares */
+	setupPawnTests(g, false);             /* white pawn (0,1) */
+	set(g, KNIGHT + BLK, 0, 2);           /* blocker directly ahead */
+	assert(!move(g, 0, 1, 0, 3));
+	assert(!move(g, 0, 1, 0, 2));
+	setupPawnTests(g, true);              /* black pawn (0,6) */
+	assert(move(g, 0, 6, 0, 4));
+
+	/* swap exchanges two squares */
+	setBoardBlank(g);
+	set(g, ROOK, 0, 0);
+	set(g, QUEEN + BLK, 5, 5);
+	swap(g, 0, 0, 5, 5);
+	assert(get(g, 0, 0) == QUEEN + BLK && get(g, 5, 5) == ROOK);
+}
+
 int main(void){
 	Game g;
 	newGameObj(&g, "no-such-save-file");   /* no file => fresh board */
@@ -381,7 +441,9 @@ int main(void){
 	knightTests(g);
 	bishopTests(g);
 	queenTests(g);
+	stateTests(g);
 	printf("%d checks run, %d failed\n", i - 1, failures);
+	freeGame(&g);
 	(void) before;
 	return failures ? 1 : 0;
 }

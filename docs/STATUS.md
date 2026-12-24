@@ -8,7 +8,7 @@ Dec 2026 legacy pass (Claude Sonnet). Stacked PRs, review in order:
 Ticket #3 (game logic) is not started: it needs a decision (see the comment on the ticket).
 
 ## Verified
-`make check` -> 46 checks, 0 failed (gcc 14.2, Linux).
+`make check` -> 65 checks, 0 failed (gcc 14.2, Linux), also clean under AddressSanitizer + UBSan (no leaks).
 
 ## Not verified
-No sanitizer/valgrind run yet in this PR; CI file never ran on GitHub.
+CI file never ran on GitHub. Loading a save file (`readFile`) leaks its buffer and is untested.

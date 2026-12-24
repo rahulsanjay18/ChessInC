@@ -10,5 +10,6 @@ int main(int argc, char ** argv){
 	Game g;
 	newGameObj(&g, argc > 1 ? argv[1] : "chess.sav");
 	printBoard(g);
+	freeGame(&g);
 	return 0;
 }
